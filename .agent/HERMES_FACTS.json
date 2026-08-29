@@ -1,0 +1,7 @@
+{
+    "schemaVersion": "1.0.0",
+    "facts": {
+        "project_framework": "VS Code Extension Host",
+        "architecture": "Modular BaseModule layout"
+    }
+}

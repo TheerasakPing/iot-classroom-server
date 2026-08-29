@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ใบปฏิบัติการ: การพัฒนาระบบ IoT Dashboard ด้วย ESP32, InfluxDB และ Grafana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Reset & Print Settings */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #1e293b;
+    background-color: #f8fafc;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+
+  code, pre, .mono {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  /* Page Wrapper */
+  .page {
+    width: 210mm;
+    height: 297mm;
+    padding: 16mm 20mm 15mm 20mm;
+    margin: 0 auto;
+    background: #ffffff;
+    position: relative;
+    page-break-after: always;
+    page-break-inside: avoid;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Formal Header */
+  .doc-header {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .doc-header .org-title {
+    font-size: 11px;
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .doc-header .course-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .doc-header .meta-right {
+    text-align: right;
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  /* Content Body */
+  .doc-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 11px;
+  }
+
+  /* Formal Footer */
+  .doc-footer {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 6px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .doc-footer .page-idx {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* Section Headings */
+  .section-h1 {
+    font-size: 16px;
+    color: #0f172a;
+    border-left: 4px solid #1e3a8a;
+    padding-left: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-h1 .sub-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .section-h2 {
+    font-size: 13.5px;
+    color: #1e3a8a;
+    margin-top: 4px;
+    margin-bottom: 3px;
+  }
+
+  /* Technical Layout Boxes */
+  .box-standard {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 9px 12px;
+    background: #ffffff;
+  }
+  .box-muted {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 8px 11px;
+    background: #f8fafc;
+  }
+  .box-highlight {
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    padding: 8px 11px;
+    background: #f0f7ff;
+  }
+
+  /* Academic Tables */
+  table.tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin: 4px 0;
+  }
+  table.tech-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+  }
+  table.tech-table td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    vertical-align: top;
+  }
+  table.tech-table tr:nth-child(even) {
+    background: #fafafa;
+  }
+
+  /* Code Block */
+  .code-container {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 4px;
+    border: 1px solid #334155;
+    padding: 8px 10px;
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 9.5px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    font-family: 'Prompt', sans-serif;
+  }
+  .c-kw { color: #f472b6; font-weight: 600; }
+  .c-str { color: #34d399; }
+  .c-fn { color: #60a5fa; }
+  .c-var { color: #fbbf24; }
+  .c-com { color: #64748b; font-style: italic; }
+
+  /* Numbered Steps */
+  ol.step-num {
+    margin-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+  ol.step-num li {
+    padding-left: 4px;
+  }
+  ol.step-num li strong {
+    color: #0f172a;
+  }
+
+  ul.bullet-list {
+    margin-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+  }
+  .kv-item {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dotted #cbd5e1;
+    padding-bottom: 2px;
+  }
+  .kv-label { color: #475569; font-weight: 500; }
+  .kv-value { color: #0f172a; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ==========================================
+     PAGE 1: ข้อมูลทั่วไปและวัตถุประสงค์การทดลอง
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ภาคเรียนที่ 1 / ปีการศึกษา 2569</div>
+      <div>ระดับปริญญาตรี</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div>
+      <h1 style="font-size: 18px; color: #0f172a; margin-bottom: 3px;">คู่มือปฏิบัติการ: การพัฒนาระบบ IoT Dashboard ด้วย ESP32, InfluxDB และ Grafana</h1>
+      <p style="font-size: 12.5px; color: #475569;">
+        การบูรณาการอุปกรณ์ไมโครคอนโทรลเลอร์เข้ากับฐานข้อมูล TimeSeries และแพลตฟอร์มแสดงผลข้อมูลแบบเรียลไทม์ (Multi-Tenant Architecture)
+      </p>
+    </div>
+
+    <!-- วัตถุประสงค์ -->
+    <div class="box-standard">
+      <h2 class="section-h2" style="margin-top: 0;">1. วัตถุประสงค์เชิงปฏิบัติการ (Laboratory Objectives)</h2>
+      <ol class="step-num" style="margin-top: 4px;">
+        <li>เข้าใจสถาปัตยกรรมการรับส่งข้อมูลระหว่างอุปกรณ์ IoT ปลายทาง, TimeSeries Database และ Data Visualization Platform</li>
+        <li>สามารถเขียนโปรแกรมไมโครคอนโทรลเลอร์ ESP32 เพื่อส่งข้อมูลตรวจวัดผ่านเครือข่ายตามมาตรฐาน InfluxDB Line Protocol ได้</li>
+        <li>สามารถกำหนดค่าการเชื่อมต่อ Data Source บน Grafana โดยใช้ภาษา Flux Query ในการสืบค้นข้อมูลได้อย่างถูกต้อง</li>
+        <li>สามารถออกแบบและสร้าง Dashboard เพื่อแสดงผลข้อมูลเซนเซอร์ในรูปแบบ Time-series, Gauge และ Single Stat ได้ตามข้อกำหนด</li>
+      </ol>
+    </div>
+
+    <!-- อุปกรณ์และระบบที่ใช้ -->
+    <div class="box-muted">
+      <h2 class="section-h2" style="margin-top: 0;">2. รายการอุปกรณ์และซอฟต์แวร์ที่ใช้ในการทดลอง (Equipment & Software Tools)</h2>
+      <div class="grid-2" style="margin-top: 4px;">
+        <div>
+          <strong style="font-size: 12px; color: #0f172a;">ฮาร์ดแวร์ (Hardware):</strong>
+          <ul class="bullet-list" style="margin-top: 2px;">
+            <li>บอร์ดไมโครคอนโทรลเลอร์ ESP32 NodeMCU พร้อมสาย Micro-USB</li>
+            <li>โมดูลตรวจวัดอุณหภูมิและความชื้น (เช่น DHT22 หรือค่าจำลอง)</li>
+            <li>เครือข่ายสัญญาณไร้สาย (Wi-Fi 2.4 GHz) ประจำห้องปฏิบัติการ</li>
+          </ul>
+        </div>
+        <div>
+          <strong style="font-size: 12px; color: #0f172a;">ซอฟต์แวร์และเซิร์ฟเวอร์ (Software & Services):</strong>
+          <ul class="bullet-list" style="margin-top: 2px;">
+            <li>Arduino IDE พร้อมไลบรารี InfluxDB Client for Arduino</li>
+            <li>IoT Classroom Server (InfluxDB v2.7 Engine - Port 8086)</li>
+            <li>Grafana Visualization Server (Grafana v11.x - Port 3000)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- โครงสร้างความปลอดภัยและการแยกสิทธิ์ -->
+    <div class="box-highlight">
+      <h2 class="section-h2" style="margin-top: 0; color: #1e40af;">3. ข้อกำหนดด้านความปลอดภัยและการแยกพื้นที่การทำงาน (Multi-Tenant Isolation)</h2>
+      <p style="font-size: 12px; color: #1e3a8a; margin-top: 2px;">
+        เซิร์ฟเวอร์ได้รับการตั้งค่าเพื่อแยกพื้นที่การทำงานของนักศึกษาแต่ละคนอย่างสมบูรณ์ (100% Individual Organization Isolation) โดยนักศึกษาแต่ละคนจะได้รับสิทธิ์ <strong>Owner</strong> ใน InfluxDB และสิทธิ์ <strong>Admin</strong> ใน Grafana ประจำ Organization ของตนเอง ทำให้นักศึกษาสามารถจัดการ Bucket, สร้าง Token และสร้าง Dashboard ได้อิสระ โดยไม่สามารถเข้าถึงหรือแก้ไขข้อมูลของเพื่อนในชั้นเรียนได้
+      </p>
+    </div>
+
+    <!-- โครงสร้างเนื้อหา 6 ตอน -->
+    <div class="box-standard">
+      <h2 class="section-h2" style="margin-top: 0;">4. โครงสร้างและลำดับขั้นตอนการปฏิบัติการ (Laboratory Outline)</h2>
+      <table class="tech-table" style="margin-top: 4px;">
+        <thead>
+          <tr>
+            <th style="width: 15%;">ตอนที่</th>
+            <th style="width: 65%;">หัวข้อการทดลอง</th>
+            <th style="width: 20%;">หน้าที่</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ตอนที่ 1</strong></td>
+            <td>สถาปัตยกรรมระบบและโครงสร้างบัญชีผู้ใช้งาน (System Architecture & Credentials)</td>
+            <td>หน้า 2</td>
+          </tr>
+          <tr>
+            <td><strong>ตอนที่ 2</strong></td>
+            <td>การเข้าใช้งานและจัดการฐานข้อมูล InfluxDB 2.x (InfluxDB Management)</td>
+            <td>หน้า 3</td>
+          </tr>
+          <tr>
+            <td><strong>ตอนที่ 3</strong></td>
+            <td>การพัฒนาเฟิร์มแวร์ ESP32 ส่งข้อมูลเข้าสู่ฐานข้อมูล (Firmware Implementation)</td>
+            <td>หน้า 4</td>
+          </tr>
+          <tr>
+            <td><strong>ตอนที่ 4</strong></td>
+            <td>การเชื่อมต่อ Data Source บน Grafana ด้วยภาษา Flux (Grafana Configuration)</td>
+            <td>หน้า 5</td>
+          </tr>
+          <tr>
+            <td><strong>ตอนที่ 5</strong></td>
+            <td>การสร้าง Interactive Dashboard และการแสดงผลข้อมูล (Visualization Design)</td>
+            <td>หน้า 6</td>
+          </tr>
+          <tr>
+            <td><strong>ตอนที่ 6</strong></td>
+            <td>แนวทางการแก้ปัญหาและการส่งผลการทดลอง (Troubleshooting & Assignment)</td>
+            <td>หน้า 7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 1 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 2: สถาปัตยกรรมระบบและข้อมูลบัญชี
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 1</div>
+      <div>สถาปัตยกรรมระบบ</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>1. สถาปัตยกรรมระบบและการจัดสรรทรัพยากร (System Architecture)</span>
+      <span class="sub-tag">ตอนที่ 1</span>
+    </div>
+
+    <!-- แผนผังทางเทคนิค (Technical Schematic) -->
+    <div class="box-standard" style="background: #ffffff;">
+      <div style="font-size: 11.5px; font-weight: 600; color: #0f172a; margin-bottom: 4px;">
+        รูปที่ 1.1: แผนผังการไหลของข้อมูลและโครงสร้างสถาปัตยกรรม Multi-Tenant แบบแยกองค์กร
+      </div>
+      <svg viewBox="0 0 680 150" style="width: 100%; height: auto; font-family: 'Prompt', sans-serif;">
+        <!-- ESP32 Box -->
+        <rect x="10" y="15" width="135" height="120" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+        <text x="77" y="38" text-anchor="middle" font-weight="700" font-size="12" fill="#0f172a">Edge Device</text>
+        <text x="77" y="55" text-anchor="middle" font-size="10" fill="#475569">ESP32 + Sensors</text>
+        <line x1="25" y1="65" x2="130" y2="65" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="77" y="82" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a">Line Protocol</text>
+        <text x="77" y="98" text-anchor="middle" font-size="8.5" fill="#475569">HTTP POST (Port 8086)</text>
+        <text x="77" y="115" text-anchor="middle" font-size="8.5" fill="#1e3a8a">Bearer Token Auth</text>
+
+        <!-- Link 1 -->
+        <line x1="145" y1="75" x2="195" y2="75" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <polygon points="195,75 188,71 188,79" fill="#0f172a"/>
+        <text x="170" y="68" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a">Wi-Fi (LAN)</text>
+
+        <!-- InfluxDB Box -->
+        <rect x="205" y="10" width="220" height="130" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+        <text x="315" y="30" text-anchor="middle" font-weight="700" font-size="12" fill="#0f172a">InfluxDB 2.x Server (8086)</text>
+        <!-- Org 1 -->
+        <rect x="215" y="40" width="200" height="40" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="225" y="55" font-size="9.5" font-weight="700" fill="#0f172a">Org: 99999999 (Student 01)</text>
+        <text x="225" y="70" font-size="8.5" fill="#475569">Bucket: student_01 | Token: All-Access</text>
+        <!-- Org 2 -->
+        <rect x="215" y="88" width="200" height="42" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="225" y="103" font-size="9.5" font-weight="700" fill="#0f172a">Org: 11111111 (Student 02)</text>
+        <text x="225" y="118" font-size="8.5" fill="#475569">Bucket: student_02 | Token: All-Access</text>
+
+        <!-- Link 2 -->
+        <line x1="425" y1="75" x2="475" y2="75" stroke="#0f172a" stroke-width="1.5"/>
+        <polygon points="475,75 468,71 468,79" fill="#0f172a"/>
+        <text x="450" y="68" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a">Flux</text>
+
+        <!-- Grafana Box -->
+        <rect x="485" y="10" width="185" height="130" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+        <text x="577" y="30" text-anchor="middle" font-weight="700" font-size="12" fill="#0f172a">Grafana 11.x Server (3000)</text>
+        <!-- Grafana Org 1 -->
+        <rect x="495" y="40" width="165" height="40" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="505" y="55" font-size="9.5" font-weight="700" fill="#0f172a">Org-99999999 (Admin)</text>
+        <text x="505" y="70" font-size="8.5" fill="#475569">Isolated Dashboards & Panels</text>
+        <!-- Grafana Org 2 -->
+        <rect x="495" y="88" width="165" height="42" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="505" y="103" font-size="9.5" font-weight="700" fill="#0f172a">Org-11111111 (Admin)</text>
+        <text x="505" y="118" font-size="8.5" fill="#475569">Isolated Dashboards & Panels</text>
+      </svg>
+    </div>
+
+    <!-- ข้อมูลการเข้าใช้งานระบบ -->
+    <div class="grid-2">
+      <div class="box-standard">
+        <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 4px;">1.1 ข้อมูลการเข้าสู่ระบบ (Authentication)</h3>
+        <div class="kv-list">
+          <div class="kv-item"><span class="kv-label">ชื่อผู้ใช้ (Username):</span><span class="kv-value mono">รหัสนักศึกษา (เช่น 99999999)</span></div>
+          <div class="kv-item"><span class="kv-label">รหัสผ่าน (Password):</span><span class="kv-value mono">รหัสนักศึกษา (เช่น 99999999)</span></div>
+          <div class="kv-item"><span class="kv-label">InfluxDB Org:</span><span class="kv-value mono">รหัสนักศึกษา</span></div>
+          <div class="kv-item"><span class="kv-label">Grafana Org:</span><span class="kv-value mono">Org-รหัสนักศึกษา</span></div>
+          <div class="kv-item"><span class="kv-label">Bucket เริ่มต้น:</span><span class="kv-value mono">student_xx</span></div>
+        </div>
+      </div>
+
+      <div class="box-standard">
+        <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 4px;">1.2 พารามิเตอร์เครือข่าย (Network Endpoints)</h3>
+        <div class="kv-list">
+          <div class="kv-item"><span class="kv-label">IP Address เซิร์ฟเวอร์:</span><span class="kv-value mono">ตามที่ผู้สอนกำหนด</span></div>
+          <div class="kv-item"><span class="kv-label">InfluxDB Web UI:</span><span class="kv-value mono">http://&lt;SERVER_IP&gt;:8086</span></div>
+          <div class="kv-item"><span class="kv-label">Grafana Web UI:</span><span class="kv-value mono">http://&lt;SERVER_IP&gt;:3000</span></div>
+          <div class="kv-item"><span class="kv-label">สิทธิ์ใน InfluxDB:</span><span class="kv-value">Owner (สิทธิ์เต็มใน Org)</span></div>
+          <div class="kv-item"><span class="kv-label">สิทธิ์ใน Grafana:</span><span class="kv-value">Admin (สิทธิ์เต็มใน Org)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ตารางจับคู่สิทธิ์การใช้งาน -->
+    <div class="box-standard">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+        <h3 style="font-size: 12.5px; color: #0f172a;">1.3 ตารางตัวอย่างการจัดสรรพื้นที่การทำงาน (Sample Resource Mapping)</h3>
+        <span style="font-size: 10.5px; color: #64748b;">(ดูฉบับเต็มในไฟล์ student_credentials.xlsx)</span>
+      </div>
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th style="width: 8%; text-align: center;">ลำดับ</th>
+            <th style="width: 22%;">รหัสนักศึกษา (Username)</th>
+            <th style="width: 22%;">InfluxDB Organization</th>
+            <th style="width: 20%;">Bucket เริ่มต้น</th>
+            <th style="width: 28%;">Grafana Workspace</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: center;">01</td>
+            <td><strong class="mono">99999999</strong></td>
+            <td class="mono">99999999</td>
+            <td><code class="mono">student_01</code></td>
+            <td>Org-99999999 (Admin)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;">02</td>
+            <td><strong class="mono">11111111</strong></td>
+            <td class="mono">11111111</td>
+            <td><code class="mono">student_02</code></td>
+            <td>Org-11111111 (Admin)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;">03</td>
+            <td><strong class="mono">66992003</strong></td>
+            <td class="mono">66992003</td>
+            <td><code class="mono">student_03</code></td>
+            <td>Org-66992003 (Admin)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;">...</td>
+            <td class="mono">... (25 คน)</td>
+            <td class="mono">...</td>
+            <td><code class="mono">student_xx</code></td>
+            <td>Org-xxxx (Admin)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ข้อควรระวัง -->
+    <div class="box-muted" style="border-left: 3px solid #0f172a;">
+      <strong style="font-size: 11.5px; color: #0f172a;">หมายเหตุสำคัญ:</strong>
+      <span style="font-size: 11.5px; color: #475569;">
+        นักศึกษาต้องใช้รหัสผ่านและ InfluxDB API Token ประจำตัวของตนเองเท่านั้น ห้ามคัดลอก Token ของผู้อื่น เนื่องจากการบันทึกข้อมูลจะถูกแยกตาม Organization หากส่งผิดจะไม่ปรากฏในแดชบอร์ดของตนเองและส่งผลต่อการประเมินผล
+      </span>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 2 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 3: การจัดการ InfluxDB 2.x
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 2</div>
+      <div>การจัดการ InfluxDB</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>2. การเข้าใช้งานและจัดการฐานข้อมูล InfluxDB 2.x (Database Management)</span>
+      <span class="sub-tag">ตอนที่ 2</span>
+    </div>
+
+    <!-- ขั้นตอนการปฏิบัติงาน 4 ขั้นตอน -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 4px;">2.1 ขั้นตอนการเข้าใช้งานและตรวจสอบทรัพยากรฐานข้อมูล</h3>
+      <ol class="step-num">
+        <li>
+          <strong>การเข้าสู่ระบบ InfluxDB Web Console:</strong><br>
+          เปิดเว็บบราวเซอร์และไปที่ URL <code class="mono">http://&lt;SERVER_IP&gt;:8086</code> กรอก Username และ Password ด้วยรหัสนักศึกษา เมื่อเข้าสู่ระบบสำเร็จ ระบบจะนำเข้าสู่ Organization ส่วนตัวของนักศึกษาโดยอัตโนมัติ (สังเกตชื่อ Organization ที่มุมซ้ายบน)
+        </li>
+        <li>
+          <strong>การตรวจสอบและสร้าง Bucket:</strong><br>
+          ไปที่แถบเมนูด้านซ้าย <strong>Load Data &rarr; Buckets</strong> ตรวจสอบว่ามี Bucket เริ่มต้นชื่อ <code class="mono">student_xx</code> ปรากฏอยู่ หากต้องการสร้าง Bucket ใหม่ ให้คลิกปุ่ม <strong>"+ CREATE BUCKET"</strong> กำหนดชื่อ Bucket ตามต้องการ และตั้งค่า Retention Period เป็น Never (ค่าเริ่มต้น)
+        </li>
+        <li>
+          <strong>การคัดลอกและสร้าง API Token:</strong><br>
+          ไปที่แถบเมนู <strong>Load Data &rarr; API Tokens</strong> คลิกที่ชื่อ Token ที่ระบบจัดสรรไว้ให้ แล้วคลิกปุ่ม <strong>"Copy to Clipboard"</strong> เพื่อนำ Token ไปใช้งานในเฟิร์มแวร์ ESP32 และ Grafana หรือสามารถสร้าง Token ใหม่โดยกำหนดสิทธิ์ Read/Write เฉพาะ Bucket ได้
+        </li>
+        <li>
+          <strong>การสืบค้นข้อมูลด้วย Data Explorer:</strong><br>
+          ไปที่เมนู <strong>Data Explorer</strong> ด้านซ้ายเพื่อทดสอบการ Query ข้อมูลที่ส่งเข้ามาจาก ESP32 โดยเลือก Bucket, Measurement (เช่น <code class="mono">environment</code>) และ Field (เช่น <code class="mono">temperature</code>) จากนั้นคลิกปุ่ม <strong>"SUBMIT"</strong>
+        </li>
+      </ol>
+    </div>
+
+    <!-- โครงสร้าง Line Protocol -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 3px;">2.2 โครงสร้างข้อมูลแบบ InfluxDB Line Protocol</h3>
+      <p style="font-size: 11.5px; color: #475569; margin-bottom: 4px;">
+        InfluxDB บันทึกข้อมูลในรูปแบบ Text-based Line Protocol ซึ่งประกอบด้วย 4 ส่วนประกอบหลัก ดังนี้:
+      </p>
+      <div class="code-container" style="background: #1e293b; border-color: #475569; font-size: 10px;">
+        <span class="c-fn">&lt;measurement&gt;</span>,<span class="c-var">&lt;tag_key&gt;</span>=<span class="c-str">&lt;tag_value&gt;</span> <span class="c-kw">&lt;field_key&gt;</span>=<span class="c-var">&lt;field_value&gt;</span> [<span class="c-com">&lt;timestamp&gt;</span>]<br>
+        <span style="color: #94a3b8;">ตัวอย่าง:</span> environment,device=esp32_01 temperature=28.5,humidity=62.4,rssi=-55i 1724918400000000000
+      </div>
+      <table class="tech-table" style="margin-top: 4px;">
+        <thead>
+          <tr>
+            <th style="width: 25%;">องค์ประกอบ (Component)</th>
+            <th style="width: 25%;">ชนิดข้อมูล (Type)</th>
+            <th style="width: 50%;">หน้าที่และการทำ Index</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Measurement</strong></td>
+            <td>String</td>
+            <td>ชื่อกลุ่มข้อมูล ทำหน้าที่คล้าย Table ในฐานข้อมูลเชิงสัมพันธ์ (เช่น environment)</td>
+          </tr>
+          <tr>
+            <td><strong>Tag Set</strong></td>
+            <td>Key=String Value</td>
+            <td>ข้อมูลกำกับ Metadata <strong>ถูกทำ Index</strong> เหมาะสำหรับ Filter เช่น device=esp32_01</td>
+          </tr>
+          <tr>
+            <td><strong>Field Set</strong></td>
+            <td>Key=Numeric/Boolean</td>
+            <td>ค่าตัวเลขที่วัดได้จริง <strong>ไม่ถูกทำ Index</strong> เช่น temperature=28.5, humidity=62.0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ตารางสรุปพารามิเตอร์ InfluxDB -->
+    <div class="box-muted">
+      <h3 style="font-size: 12px; color: #0f172a; margin-bottom: 2px;">2.3 สรุปพารามิเตอร์ InfluxDB ประจำตัวนักศึกษา</h3>
+      <div class="grid-3" style="font-size: 11px;">
+        <div><strong>Organization:</strong> <span class="mono">รหัสนักศึกษา</span></div>
+        <div><strong>Default Bucket:</strong> <span class="mono">student_xx</span></div>
+        <div><strong>API Endpoint:</strong> <span class="mono">/api/v2/write</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 3 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 4: การพัฒนาเฟิร์มแวร์ ESP32
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 3</div>
+      <div>การพัฒนาเฟิร์มแวร์ ESP32</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>3. การพัฒนาเฟิร์มแวร์ ESP32 ส่งข้อมูลเข้า InfluxDB (Firmware Implementation)</span>
+      <span class="sub-tag">ตอนที่ 3</span>
+    </div>
+
+    <!-- เตรียมไลบรารี -->
+    <div class="box-standard" style="padding: 6px 10px;">
+      <span style="font-size: 11.5px; font-weight: 600; color: #0f172a;">การติดตั้งไลบรารีใน Arduino IDE:</span>
+      <span style="font-size: 11px; color: #475569;">
+        ไปที่ <strong>Sketch &rarr; Include Library &rarr; Manage Libraries...</strong> ค้นหาและติดตั้ง <code class="mono">InfluxDB Client for Arduino</code> (โดย InfluxData)
+      </span>
+    </div>
+
+    <!-- ซอร์สโค้ด C++ -->
+    <div class="code-container">
+      <div class="code-header">
+        <span>Source Code: esp32_influxdb_client.ino</span>
+        <span>Target: ESP32 Dev Module (C++)</span>
+      </div>
+      <pre style="font-size: 10.2px; line-height: 1.35;"><span class="c-kw">#include</span> <span class="c-str">&lt;WiFi.h&gt;</span>
+<span class="c-kw">#include</span> <span class="c-str">&lt;InfluxDbClient.h&gt;</span>
+
+<span class="c-com">// กำหนดค่าเครือข่าย Wi-Fi และพารามิเตอร์ InfluxDB ประจำตัวนักศึกษา</span>
+<span class="c-kw">#define</span> WIFI_SSID       <span class="c-str">"LAB_WIFI_SSID"</span>
+<span class="c-kw">#define</span> WIFI_PASSWORD   <span class="c-str">"LAB_WIFI_PASSWORD"</span>
+<span class="c-kw">#define</span> INFLUXDB_URL    <span class="c-str">"http://192.168.1.100:8086"</span>      <span class="c-com">// IP Server ประจำห้องเรียน</span>
+<span class="c-kw">#define</span> INFLUXDB_TOKEN  <span class="c-str">"YOUR_STUDENT_INFLUX_TOKEN"</span>      <span class="c-com">// คัดลอกจาก student_credentials.xlsx</span>
+<span class="c-kw">#define</span> INFLUXDB_ORG    <span class="c-str">"99999999"</span>                       <span class="c-com">// รหัสนักศึกษา</span>
+<span class="c-kw">#define</span> INFLUXDB_BUCKET <span class="c-str">"student_01"</span>                      <span class="c-com">// Bucket ประจำตัว</span>
+
+<span class="c-com">// ประกาศตัวแปร Client และ Point Structure</span>
+InfluxDBClient <span class="c-fn">client</span>(INFLUXDB_URL, INFLUXDB_ORG, INFLUXDB_BUCKET, INFLUXDB_TOKEN);
+Point <span class="c-fn">sensorData</span>(<span class="c-str">"environment"</span>); <span class="c-com">// Measurement Name</span>
+
+<span class="c-kw">void</span> <span class="c-fn">setup</span>() {
+  Serial.<span class="c-fn">begin</span>(115200);
+  WiFi.<span class="c-fn">begin</span>(WIFI_SSID, WIFI_PASSWORD);
+  <span class="c-kw">while</span> (WiFi.<span class="c-fn">status</span>() != WL_CONNECTED) { <span class="c-fn">delay</span>(500); Serial.<span class="c-fn">print</span>(<span class="c-str">"."</span>); }
+  Serial.<span class="c-fn">println</span>(<span class="c-str">"\n[WiFi] Connected successfully."</span>);
+
+  <span class="c-com">// ตรวจสอบความถูกต้องของ Token และการเชื่อมต่อฐานข้อมูล</span>
+  <span class="c-kw">if</span> (client.<span class="c-fn">validateConnection</span>()) {
+    Serial.<span class="c-fn">printf</span>(<span class="c-str">"[InfluxDB] Connected to Org: %s\n"</span>, INFLUXDB_ORG);
+  } <span class="c-kw">else</span> {
+    Serial.<span class="c-fn">printf</span>(<span class="c-str">"[InfluxDB] Auth Error: %s\n"</span>, client.<span class="c-fn">getLastErrorMessage</span>().<span class="c-fn">c_str</span>());
+  }
+  sensorData.<span class="c-fn">addTag</span>(<span class="c-str">"device_id"</span>, <span class="c-str">"esp32_station_01"</span>);
+}
+
+<span class="c-kw">void</span> <span class="c-fn">loop</span>() {
+  <span class="c-com">// อ่านค่าจำลองเซนเซอร์ (หรืออ่านจาก DHT22 จริง)</span>
+  <span class="c-kw">float</span> temp = 25.0 + (<span class="c-fn">random</span>(0, 120) / 10.0);
+  <span class="c-kw">float</span> hum  = 50.0 + (<span class="c-fn">random</span>(0, 250) / 10.0);
+  <span class="c-kw">int</span>   rssi = WiFi.<span class="c-fn">RSSI</span>();
+
+  <span class="c-com">// เคลียร์ค่าเดิมและเพิ่ม Fields ใหม่</span>
+  sensorData.<span class="c-fn">clearFields</span>();
+  sensorData.<span class="c-fn">addField</span>(<span class="c-str">"temperature"</span>, temp);
+  sensorData.<span class="c-fn">addField</span>(<span class="c-str">"humidity"</span>, hum);
+  sensorData.<span class="c-fn">addField</span>(<span class="c-str">"rssi"</span>, rssi);
+
+  <span class="c-com">// ส่งข้อมูลไปยัง InfluxDB Server</span>
+  <span class="c-kw">if</span> (!client.<span class="c-fn">writePoint</span>(sensorData)) {
+    Serial.<span class="c-fn">printf</span>(<span class="c-str">"[Error] Write failed: %s\n"</span>, client.<span class="c-fn">getLastErrorMessage</span>().<span class="c-fn">c_str</span>());
+  } <span class="c-kw">else</span> {
+    Serial.<span class="c-fn">printf</span>(<span class="c-str">"[OK] Sent: Temp=%.1f C, Hum=%.1f %%, RSSI=%d dBm\n"</span>, temp, hum, rssi);
+  }
+  <span class="c-fn">delay</span>(5000); <span class="c-com">// ส่งข้อมูลทุก 5 วินาที</span>
+}</pre>
+    </div>
+
+    <!-- ผลลัพธ์ Serial Monitor -->
+    <div class="box-muted">
+      <div style="font-size: 11px; font-weight: 600; color: #0f172a; margin-bottom: 2px;">ตัวอย่างผลลัพธ์บน Serial Monitor (Baud rate: 115200):</div>
+      <div class="mono" style="font-size: 9.5px; color: #334155; line-height: 1.35; background: #ffffff; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 3px;">
+        [WiFi] Connected successfully. IP Address: 192.168.1.145<br>
+        [InfluxDB] Connected to Org: 99999999<br>
+        [OK] Sent: Temp=28.4 C, Hum=62.1 %, RSSI=-54 dBm<br>
+        [OK] Sent: Temp=29.2 C, Hum=61.8 %, RSSI=-55 dBm
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 4 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 5: การตั้งค่า Data Source บน Grafana
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 4</div>
+      <div>การตั้งค่า Grafana Data Source</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>4. การติดตั้งและกำหนดค่า Data Source บน Grafana (Grafana Configuration)</span>
+      <span class="sub-tag">ตอนที่ 4</span>
+    </div>
+
+    <!-- ขั้นตอนการเพิ่ม Data Source -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 4px;">4.1 ขั้นตอนการเชื่อมต่อ InfluxDB เข้ากับ Grafana</h3>
+      <ol class="step-num">
+        <li>
+          <strong>การเข้าสู่ระบบ Grafana:</strong><br>
+          เปิดเว็บบราวเซอร์ไปที่ <code class="mono">http://&lt;SERVER_IP&gt;:3000</code> กรอก Username และ Password ด้วยรหัสนักศึกษาของตนเอง สังเกตที่เมนูด้านซ้ายล่างจะระบุ Organization เป็น <code class="mono">Org-รหัสนักศึกษา</code> โดยนักศึกษาได้รับสิทธิ์เป็น <strong>Admin</strong>
+        </li>
+        <li>
+          <strong>การเพิ่ม Data Source:</strong><br>
+          ไปที่เมนู <strong>Connections &rarr; Data sources</strong> &rarr; คลิกปุ่ม <strong>"Add data source"</strong> &rarr; เลือกประเภทฐานข้อมูลเป็น <strong>"InfluxDB"</strong>
+        </li>
+        <li>
+          <strong>การกำหนดค่าการเชื่อมต่อ (Connection Settings):</strong><br>
+          กรอกข้อมูลตามตารางที่ 4.1 ให้ครบถ้วนและถูกต้องทุกช่อง
+        </li>
+      </ol>
+    </div>
+
+    <!-- ตารางพารามิเตอร์ Grafana -->
+    <div class="box-standard">
+      <div style="font-size: 11.5px; font-weight: 600; color: #0f172a; margin-bottom: 3px;">
+        ตารางที่ 4.1: พารามิเตอร์การตั้งค่า InfluxDB Data Source ใน Grafana
+      </div>
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">ช่องการตั้งค่า (Field)</th>
+            <th style="width: 35%;">ค่าที่ต้องกำหนด (Value)</th>
+            <th style="width: 40%;">คำอธิบายทางเทคนิค</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Query Language</strong></td>
+            <td><strong class="mono" style="color: #0f172a;">Flux</strong></td>
+            <td>เลือก Flux (ห้ามเลือก InfluxQL เนื่องจากระบบใช้ InfluxDB v2 API)</td>
+          </tr>
+          <tr>
+            <td><strong>HTTP &rarr; URL</strong></td>
+            <td><code class="mono">http://127.0.0.1:8086</code></td>
+            <td>URL เชื่อมต่อไปยัง InfluxDB Daemon ภายในโฮสต์เซิร์ฟเวอร์</td>
+          </tr>
+          <tr>
+            <td><strong>Auth &rarr; Basic Auth</strong></td>
+            <td><span>Disabled (ปิดไว้)</span></td>
+            <td>ระบบใช้ Token-based Authentication จึงไม่ต้องใช้ Basic Auth</td>
+          </tr>
+          <tr>
+            <td><strong>InfluxDB &rarr; Organization</strong></td>
+            <td><strong class="mono">รหัสนักศึกษา</strong> (เช่น 99999999)</td>
+            <td>ระบุรหัสนักศึกษาของตนเอง (ห้ามใส่ iot-class)</td>
+          </tr>
+          <tr>
+            <td><strong>InfluxDB &rarr; Token</strong></td>
+            <td><code class="mono" style="font-size: 9.5px;">วาง Influx Token ของตนเอง</code></td>
+            <td>คัดลอกจาก student_credentials.xlsx หรือหน้าเว็บ InfluxDB</td>
+          </tr>
+          <tr>
+            <td><strong>InfluxDB &rarr; Default Bucket</strong></td>
+            <td><code class="mono">student_01</code> (Bucket ตนเอง)</td>
+            <td>ชื่อ Bucket เริ่มต้นที่ต้องการให้แสดงผล</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ผลการทดสอบ Save & Test -->
+    <div class="box-standard" style="border-left: 3px solid #16a34a;">
+      <h3 style="font-size: 12px; color: #166534; margin-bottom: 2px;">4.2 การบันทึกและตรวจสอบสถานะการเชื่อมต่อ (Save & Test Validation)</h3>
+      <p style="font-size: 11.5px; color: #334155;">
+        เลื่อนลงไปที่ด้านล่างสุดของหน้าต่าง แล้วคลิกปุ่ม <strong>"Save & test"</strong> หากการเชื่อมต่อสำเร็จ ระบบจะแสดงข้อความสถานะยืนยันสีเขียว:
+      </p>
+      <div class="mono" style="font-size: 10.5px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 8px; border-radius: 3px; margin-top: 3px;">
+        ✓ datasource is working. 1 buckets found
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 5 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 6: การออกแบบ Dashboard และ Flux Query
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 5</div>
+      <div>การออกแบบ Dashboard</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>5. การออกแบบและสร้าง Dashboard (Visualization & Flux Query)</span>
+      <span class="sub-tag">ตอนที่ 5</span>
+    </div>
+
+    <!-- การสร้าง Dashboard -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 3px;">5.1 การเขียนคำสั่ง Flux Query สำหรับดึงข้อมูลอนุกรมเวลา</h3>
+      <p style="font-size: 11.5px; color: #475569; margin-bottom: 4px;">
+        ไปที่เมนู <strong>Dashboards &rarr; New &rarr; New Dashboard</strong> &rarr; คลิก <strong>"+ Add visualization"</strong> เลือก Data Source InfluxDB และกำหนดคำสั่ง Flux ดังนี้:
+      </p>
+      <div class="code-container">
+        <div class="code-header">
+          <span>Flux Query: การดึงค่า Temperature และ Humidity พร้อมคำนวณค่าเฉลี่ย</span>
+          <span>Query Editor (Flux)</span>
+        </div>
+        <pre style="font-size: 10.5px; line-height: 1.35;"><span class="c-fn">from</span>(bucket: <span class="c-str">"student_01"</span>)
+  |> <span class="c-fn">range</span>(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> <span class="c-fn">filter</span>(fn: (r) => r[<span class="c-str">"_measurement"</span>] == <span class="c-str">"environment"</span>)
+  |> <span class="c-fn">filter</span>(fn: (r) => r[<span class="c-str">"_field"</span>] == <span class="c-str">"temperature"</span> or r[<span class="c-str">"_field"</span>] == <span class="c-str">"humidity"</span>)
+  |> <span class="c-fn">aggregateWindow</span>(every: v.windowPeriod, fn: mean, createEmpty: <span class="c-kw">false</span>)
+  |> <span class="c-fn">yield</span>(name: <span class="c-str">"results"</span>)</pre>
+      </div>
+    </div>
+
+    <!-- รูปแบบ Panels -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 3px;">5.2 การออกแบบ Visualizations 3 รูปแบบ</h3>
+      <div class="grid-3" style="margin-top: 4px;">
+        <!-- Time Series -->
+        <div class="box-muted">
+          <strong style="font-size: 11.5px; color: #0f172a;">1. Time Series Panel</strong>
+          <p style="font-size: 10.5px; color: #475569; margin-top: 2px;">
+            แสดงกราฟเส้นเปรียบเทียบการเปลี่ยนแปลงตามแกนเวลา เหมาะสำหรับวิเคราะห์ Trend ของอุณหภูมิและความชื้น
+          </p>
+        </div>
+        <!-- Gauge -->
+        <div class="box-muted">
+          <strong style="font-size: 11.5px; color: #0f172a;">2. Gauge Panel</strong>
+          <p style="font-size: 10.5px; color: #475569; margin-top: 2px;">
+            แสดงค่าปัจจุบันเป็นหน้าปัดเกจ พร้อมกำหนดแถบสีเตือน (Thresholds: &lt;30°C เขียว, 30-35°C ส้ม, &gt;35°C แดง)
+          </p>
+        </div>
+        <!-- Stat -->
+        <div class="box-muted">
+          <strong style="font-size: 11.5px; color: #0f172a;">3. Stat Panel</strong>
+          <p style="font-size: 10.5px; color: #475569; margin-top: 2px;">
+            แสดงตัวเลขขนาดใหญ่ของค่าล่าสุด (Last Value) พร้อมกราฟสรุปขนาดเล็ก (Sparkline) เพื่ออ่านค่าง่าย
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- การตั้งค่า Auto-Refresh -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 3px;">5.3 การตั้งค่าการอัปเดตข้อมูลแบบเรียลไทม์ (Auto-Refresh Configuration)</h3>
+      <p style="font-size: 11.5px; color: #475569;">
+        ที่มุมขวาบนของหน้า Dashboard ให้กำหนดช่วงเวลา Time Range เป็น <strong>"Last 15 minutes"</strong> หรือ <strong>"Last 30 minutes"</strong> และตั้งค่า Refresh Interval เป็น <strong>"5s"</strong> หรือ <strong>"10s"</strong> เพื่อให้แดชบอร์ดดึงข้อมูลใหม่มาแสดงผลต่อเนื่องตลอดการทดลอง
+      </p>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 6 จาก 7</span>
+  </div>
+</div>
+
+<!-- ==========================================
+     PAGE 7: แนวทางการแก้ปัญหาและการส่งงาน
+     ========================================== -->
+<div class="page">
+  <div class="doc-header">
+    <div>
+      <div class="org-title">ห้องปฏิบัติการระบบสมองกลฝังตัวและอินเทอร์เน็ตของสรรพสิ่ง (IoT Lab)</div>
+      <div class="course-title">ใบปฏิบัติการที่ 4: สถาปัตยกรรมระบบ IoT และการจัดเก็บข้อมูลอนุกรมเวลา</div>
+    </div>
+    <div class="meta-right">
+      <div>ตอนที่ 6</div>
+      <div>การแก้ปัญหาและการส่งงาน</div>
+    </div>
+  </div>
+
+  <div class="doc-body">
+    <div class="section-h1">
+      <span>6. การวินิจฉัยข้อผิดพลาดและแบบตรวจสอบการส่งงาน (Troubleshooting & Checklist)</span>
+      <span class="sub-tag">ตอนที่ 6</span>
+    </div>
+
+    <!-- ตาราง Troubleshooting -->
+    <div class="box-standard">
+      <div style="font-size: 11.5px; font-weight: 600; color: #0f172a; margin-bottom: 3px;">
+        ตารางที่ 6.1: ตารางวิเคราะห์ข้อผิดพลาดและแนวทางแก้ไข (Troubleshooting Matrix)
+      </div>
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th style="width: 28%;">อาการข้อผิดพลาด (Symptom)</th>
+            <th style="width: 32%;">สาเหตุที่เป็นไปได้ (Root Cause)</th>
+            <th style="width: 40%;">แนวทางการแก้ไข (Resolution)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ESP32: 401 Unauthorized</strong></td>
+            <td>Token หรือ Org Name ไม่ตรงกับของตนเอง</td>
+            <td>ตรวจสอบ <code class="mono">INFLUXDB_TOKEN</code> และ <code class="mono">INFLUXDB_ORG</code> ให้ตรงกับรหัสนักศึกษาของตนเอง</td>
+          </tr>
+          <tr>
+            <td><strong>InfluxDB: Bucket Unauthorized</strong></td>
+            <td>สร้าง Bucket ผิด Organization กลาง</td>
+            <td>ตรวจสอบแถบด้านบนซ้ายของ InfluxDB ต้องเลือก Organization เป็นรหัสนักศึกษาของตนเองเสมอ</td>
+          </tr>
+          <tr>
+            <td><strong>Grafana: Save & Test Error</strong></td>
+            <td>เลือก Query Language ผิด หรือ Token ไม่ถูกต้อง</td>
+            <td>ตรวจสอบว่าเลือกเป็น <strong>Flux</strong> และระบุ Organization เป็นรหัสนักศึกษาตนเอง</td>
+          </tr>
+          <tr>
+            <td><strong>Grafana: Panel แสดง "No Data"</strong></td>
+            <td>ช่วงเวลา Time Range แคบเกินไป หรือ ESP32 ยังไม่เริ่มส่ง</td>
+            <td>ตรวจสอบ Serial Monitor ว่าส่งสำเร็จหรือไม่ แล้วขยาย Time Range เป็น "Last 30 minutes"</td>
+          </tr>
+          <tr>
+            <td><strong>ESP32 เชื่อมต่อ Wi-Fi ไม่ได้</strong></td>
+            <td>กำหนด SSID/Password ผิด หรือเชื่อมต่อ 5GHz</td>
+            <td>ตรวจสอบรหัสผ่าน Wi-Fi และตรวจสอบว่าต่อกับคลื่นความถี่ <strong>2.4 GHz</strong> เท่านั้น</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- รายการตรวจสอบส่งงาน -->
+    <div class="box-standard">
+      <h3 style="font-size: 12.5px; color: #0f172a; margin-bottom: 4px;">6.2 รายการตรวจสอบความสมบูรณ์ของผลงาน (Laboratory Completion Checklist)</h3>
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th style="width: 10%; text-align: center;">สถานะ</th>
+            <th style="width: 60%;">รายการประเมินผล</th>
+            <th style="width: 30%;">เกณฑ์การให้คะแนน</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" checked style="accent-color: #0f172a;"></td>
+            <td>1. เข้าใช้งาน InfluxDB และมี Bucket / API Token ประจำตัว</td>
+            <td>ความถูกต้องของ Organization (10%)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" checked style="accent-color: #0f172a;"></td>
+            <td>2. เฟิร์มแวร์ ESP32 ส่งข้อมูลเข้า InfluxDB สำเร็จต่อเนื่อง</td>
+            <td>ความสมบูรณ์ของโค้ดและการส่งข้อมูล (30%)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" checked style="accent-color: #0f172a;"></td>
+            <td>3. เชื่อมต่อ Grafana Data Source ผ่านการทดสอบ (เขียว)</td>
+            <td>การตั้งค่า Data Source (20%)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" checked style="accent-color: #0f172a;"></td>
+            <td>4. Dashboard แสดง Time Series, Gauge และ Stat Panel ครบถ้วน</td>
+            <td>การออกแบบ Dashboard (30%)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" checked style="accent-color: #0f172a;"></td>
+            <td>5. บันทึกผลการทดลองและตอบคำถามท้ายบท</td>
+            <td>สรุปผลและรายงานปฏิบัติการ (10%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ส่วนลงนามผู้ตรวจ -->
+    <div class="box-muted" style="margin-top: 2px;">
+      <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #475569;">
+        <div>ชื่อนักศึกษา: ............................................................................ รหัสนักศึกษา: ..........................................</div>
+        <div>ลงชื่อผู้ตรวจ: ........................................................... วันที่: ........./........./.........</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ · เอกสารประกอบการสอนวิชา IoT Laboratory</span>
+    <span class="page-idx">หน้า 7 จาก 7</span>
+  </div>
+</div>
+
+</body>
+</html>

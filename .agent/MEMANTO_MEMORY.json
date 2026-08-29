@@ -1,0 +1,15 @@
+{
+    "agentId": "tokoptizer-agent",
+    "memories": [
+        {
+            "text": "User prefers dark mode aesthetic",
+            "category": "preference",
+            "timestamp": 1787961013281
+        },
+        {
+            "text": "Workspace target framework is VS Code Extension",
+            "category": "fact",
+            "timestamp": 1787961013281
+        }
+    ]
+}
