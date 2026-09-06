@@ -15,14 +15,14 @@ import urllib.error
 # กำหนดค่าการเชื่อมต่อ (Configuration)
 # ==============================================================================
 # สามารถเปลี่ยนเป็น IP เซิร์ฟเวอร์ เช่น "http://203.154.91.187:8086" หรือ "http://localhost:8086"
-INFLUXDB_URL = "http://203.154.91.187:8086"
+INFLUXDB_URL = "http://203.154.91.135:8086"
 if len(sys.argv) > 1:
     INFLUXDB_URL = sys.argv[1].rstrip("/")
 
-# ข้อมูลประจำตัวนักศึกษา ID: 11111111 (สร้างใหม่จากเซิร์ฟเวอร์ 203.154.91.187)
+# ข้อมูลประจำตัวนักศึกษา ID: 11111111 (สร้างใหม่จากเซิร์ฟเวอร์ 203.154.91.135)
 INFLUXDB_ORG = "11111111"
 INFLUXDB_BUCKET = "student_02"
-INFLUXDB_TOKEN = "maHbxUV3qlzX22elqTkV1ofobtCx2OMDD1nTg3jaAesY0WCaWEW3ZdEvHVl8XknOwaN7dJBrBkA63BxczHf7bQ=="
+INFLUXDB_TOKEN = "LUnhhZRldxZQgOi7j2KauuvY353mHn05g2RgM2P22LZdY9NwzQ1KfKvuwu4K-QTTzUR1eSDODMCj5NKArmB9dg=="
 
 # โครงสร้าง Measurement และ Tag/Field ตามไฟล์ Pro8_DHT11_InfluxDB.ino
 MEASUREMENT = "DHT11"
